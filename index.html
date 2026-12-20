@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Power &amp; Energy Analyzer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><span class="logo"></span><b>CPU Analyzer</b></div>
+  <nav id="nav">
+    <a href="#dashboard" data-page="dashboard">Dashboard</a>
+    <a href="#workloads" data-page="workloads">Workload Simulation</a>
+    <a href="#comparison" data-page="comparison">CPU Comparison</a>
+    <a href="#analytics" data-page="analytics">Energy Analytics</a>
+    <a href="#source" data-page="source">Source Code</a>
+    <a href="#about" data-page="about">About Project</a>
+  </nav>
+</aside>
+
+<main>
+<header class="top">
+  <div>
+    <h1>CPU POWER &amp; ENERGY ANALYZER</h1>
+    <p class="sub">Interactive CPU Workload and Energy Efficiency Simulation.</p>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chipWasm"><i class="dot wait"></i><span>WASM engine: loading</span></span>
+    <span class="chip" id="chipSim"><i class="dot idle"></i><span>Simulation: idle</span></span>
+    <span class="chip" id="chipWork"><i class="dot idle"></i><span>Workload: none</span></span>
+  </div>
+</header>
+<div id="wasmError" class="alert" hidden></div>
+
+<!-- DASHBOARD -->
+<section class="page" id="page-dashboard">
+  <div class="panel">
+    <h2>Simulation controls</h2>
+    <div class="label">Workload</div>
+    <div class="wl-grid" id="workloadPicker"></div>
+    <div class="row">
+      <div><div class="label">Intensity</div><div class="seg" id="intensityPicker"></div></div>
+      <div><div class="label">Processor</div><div class="seg" id="cpuPicker"></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="btnStart" disabled>Start simulation</button>
+      <button class="btn" id="btnCompare" disabled>Compare all CPUs</button>
+      <button class="btn ghost" id="btnReset">Reset</button>
+    </div>
+    <p class="err" id="formError" role="alert"></p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">CPU utilization</div><div class="v"><span id="mUtil">--</span><small>%</small></div></div>
+    <div class="card"><div class="k">Power consumption</div><div class="v"><span id="mPower">--</span><small>W</small></div></div>
+    <div class="card"><div class="k">Execution time</div><div class="v"><span id="mTime">--</span><small>s</small></div></div>
+    <div class="card"><div class="k">Energy consumption</div><div class="v"><span id="mEnergy">--</span><small>J</small></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Result details</h2>
+    <dl class="facts">
+      <div><dt>Workload</dt><dd id="rWork">--</dd></div>
+      <div><dt>Intensity</dt><dd id="rInt">--</dd></div>
+      <div><dt>Processor</dt><dd id="rCpu">--</dd></div>
+      <div><dt>Status</dt><dd id="rStatus">Not run yet</dd></div>
+    </dl>
+    <p class="analysis" id="analysis">Choose a workload, intensity and processor, then select Start simulation.</p>
+  </div>
+</section>
+
+<!-- WORKLOAD SIMULATION -->
+<section class="page" id="page-workloads" hidden>
+  <div class="panel">
+    <h2>Workload profiles</h2>
+    <p class="muted">Values come from the C engine. Instructions are given for Medium intensity; Low and High scale them.</p>
+    <div class="scroll"><table id="workloadTable"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Workload power analysis</h2>
+    <p class="muted" id="wlChartNote">Run a simulation to see all four workloads on the selected processor and intensity.</p>
+    <div class="chart"><canvas id="chWorkload"></canvas></div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="page" id="page-comparison" hidden>
+  <div class="panel">
+    <h2>Processor comparison</h2>
+    <p class="muted" id="cmpNote">Select Compare all CPUs on the dashboard to fill this table.</p>
+    <div class="scroll"><table id="cmpTable"></table></div>
+    <p class="analysis" id="cmpAnalysis"></p>
+    <div class="btns"><button class="btn" id="btnCompare2" disabled>Compare all CPUs</button></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h2>Power</h2><div class="chart"><canvas id="chPower"></canvas></div></div>
+    <div class="panel"><h2>Execution time</h2><div class="chart"><canvas id="chTime"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="page" id="page-analytics" hidden>
+  <div class="panel"><h2>Energy by processor</h2><div class="chart"><canvas id="chEnergy"></canvas></div></div>
+  <div class="panel">
+    <h2>Calculation trace</h2>
+    <p class="muted">Each line shows the numbers the C engine used for the latest simulation.</p>
+    <pre class="trace" id="trace">Run a simulation to see the trace.</pre>
+  </div>
+  <div class="panel">
+    <h2>Simulated processor parameters</h2>
+    <p class="muted">Illustrative educational models, not real commercial processors.</p>
+    <div class="scroll"><table id="cpuTable"></table></div>
+  </div>
+</section>
+
+<!-- SOURCE CODE -->
+<section class="page" id="page-source" hidden>
+  <div class="panel">
+    <h2>Source Code Explorer</h2>
+    <p class="muted">These files are loaded from the deployed site, so what you read is exactly what runs. The same files are public in the GitHub repository.</p>
+    <div class="btns">
+      <a class="btn primary" id="lnkRepo" target="_blank" rel="noopener">Open GitHub repository</a>
+      <a class="btn" id="lnkC" target="_blank" rel="noopener">View C source on GitHub</a>
+      <button class="btn" id="btnViewC">View C source here</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="tabs" id="srcTabs" role="tablist">
+      <button role="tab" data-file="src/cpu_simulator.c" data-lang="c" class="on">C</button>
+      <button role="tab" data-file="script.js" data-lang="js">JavaScript</button>
+      <button role="tab" data-file="index.html" data-lang="html">HTML</button>
+      <button role="tab" data-file="style.css" data-lang="css">CSS</button>
+    </div>
+    <div class="filebar"><span id="srcName">src/cpu_simulator.c</span><span id="srcInfo"></span></div>
+    <pre class="code" id="srcView"><code>Loading source...</code></pre>
+  </div>
+  <div class="panel" id="fnPanel">
+    <h2>How the C engine works</h2>
+    <p class="muted">Select a function to jump to it in the source above.</p>
+    <div id="fnList"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="page-about" hidden>
+  <div class="panel prose">
+    <h2>About this project</h2>
+    <p>This is an educational simulation for a Computer Architecture course. It uses mathematical models and illustrative parameters. It does not measure real hardware or read CPU sensors.</p>
+    <p>The calculations are written in C (<code>src/cpu_simulator.c</code>), compiled to WebAssembly with Emscripten, and called from JavaScript. JavaScript only reads inputs, calls C, and draws results.</p>
+  </div>
+  <div class="panel prose">
+    <h2>Key ideas</h2>
+    <h3>Workload and utilization</h3>
+    <p>A workload is the work a program gives the CPU. Utilization is the share of time the CPU is busy doing it.</p>
+    <h3>Dynamic power</h3>
+    <p><code>Pdynamic = α × C × V² × f</code>. Transistors use power when they switch. More activity (α), a higher voltage (V) or a faster clock (f) all raise it, and voltage counts squared.</p>
+    <h3>Static power</h3>
+    <p><code>Ptotal = Pdynamic + Pstatic</code>. Static power is leakage. It is drawn even when the CPU is idle.</p>
+    <h3>Power versus energy</h3>
+    <p>Power (watts) is how fast energy is used. Energy (joules) is the total used: <code>Energy = Power × Time</code>. A high-power CPU that finishes quickly can use less energy than a low-power one that runs long.</p>
+    <h3>Energy efficiency</h3>
+    <p>The most efficient processor for a task is the one with the lowest energy, not necessarily the lowest power or the fastest time.</p>
+    <h3>CPU architecture basics</h3>
+    <p>A CPU fetches, decodes and executes instructions every clock cycle. Frequency sets cycles per second, and the performance coefficient here stands for instructions finished per cycle.</p>
+  </div>
+  <div class="panel prose">
+    <h2>Model summary</h2>
+    <p>Utilization = workload base utilization × intensity factor (max 100%).<br>
+    α = CPU base activity × utilization.<br>
+    Time = instructions ÷ (f × performance coefficient).</p>
+    <p>See <code>docs/VIVA.md</code> in the repository for likely viva questions and answers.</p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="window.__chartFailed=true"></script>
+<script src="wasm/cpu_simulator.js" onerror="window.__wasmLoadFailed=true"></script>
+<script src="script.js"></script>
+</body>
+</html>
